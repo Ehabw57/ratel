@@ -1,0 +1,285 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>التدريب (الرئيسية) — رتل</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#14422D',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#2D5A43',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#516357',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#D1E5D6',
+        'light-on-secondary-container': '#16261C',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9FAF6',
+        'light-on-background': '#1A1C1A',
+        'light-surface': '#F9FAF6',
+        'light-surface-dim': '#D9DAD7',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F4F0',
+        'light-surface-container': '#EDEEEA',
+        'light-surface-container-high': '#E7E9E5',
+        'light-surface-container-highest': '#E2E3DF',
+        'light-on-surface': '#1A1C1A',
+        'light-surface-variant': '#DDE5DD',
+        'light-on-surface-variant': '#414943',
+        'light-outline': '#717973',
+        'light-outline-variant': '#C0C9C1',
+        'light-inverse-surface': '#2E312F',
+        'light-inverse-on-surface': '#F0F1ED',
+        'light-inverse-primary': '#A1D1B4',
+        'dark-primary': '#A1D1B4',
+        'dark-on-primary': '#063824',
+        'dark-primary-container': '#2D5A43',
+        'dark-on-primary-container': '#E2F6E7',
+        'dark-secondary': '#B8CBBD',
+        'dark-on-secondary': '#23342A',
+        'dark-secondary-container': '#394B40',
+        'dark-on-secondary-container': '#E2F6E7',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#111412',
+        'dark-on-background': '#E2E3DF',
+        'dark-surface': '#111412',
+        'dark-surface-dim': '#111412',
+        'dark-surface-bright': '#373A37',
+        'dark-surface-container-lowest': '#0C0F0D',
+        'dark-surface-container-low': '#1A1C1A',
+        'dark-surface-container': '#1E201E',
+        'dark-surface-container-high': '#282B28',
+        'dark-surface-container-highest': '#333533',
+        'dark-on-surface': '#E2E3DF',
+        'dark-surface-variant': '#414943',
+        'dark-on-surface-variant': '#C0C9C1',
+        'dark-outline': '#8B938C',
+        'dark-outline-variant': '#414943',
+        'dark-inverse-surface': '#E2E3DF',
+        'dark-inverse-on-surface': '#2E312F',
+        'dark-inverse-primary': '#3A674F',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '28px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '28px',
+        'page-margin': '20px',
+      },
+      fontFamily: {
+        'display': ['"Amiri Quran"', 'sans-serif'],
+        'quran': ['"Amiri Quran"', 'sans-serif'],
+        'headline': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'title': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'body': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+        'label': ['"IBM Plex Sans Arabic"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['34px', { lineHeight: '64px', fontWeight: '400' }],
+        'display-lg-mobile': ['28px', { lineHeight: '56px', fontWeight: '400' }],
+        'quran-verse': ['24px', { lineHeight: '52px', fontWeight: '400' }],
+        'quran-surah': ['20px', { lineHeight: '32px', fontWeight: '400' }],
+        'headline-md': ['22px', { lineHeight: '32px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '28px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '14px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'word-reveal': '150ms',
+        'word-shake': '180ms',
+        'cursor-pulse': '1400ms',
+        'surface-transition': '200ms',
+      },
+      transitionDelay: {
+        'word-reveal': '0ms',
+        'word-shake': '0ms',
+        'cursor-pulse': '0ms',
+        'surface-transition': '0ms',
+      },
+      transitionTimingFunction: {
+        'word-reveal': 'ease-out',
+        'word-shake': 'cubic-bezier(0.36, 0.07, 0.19, 0.97)',
+        'cursor-pulse': 'ease-in-out',
+        'surface-transition': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&amp;family=IBM+Plex+Sans+Arabic:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased overflow-x-hidden">
+  <div class="min-h-[884px] w-full max-w-[390px] mx-auto bg-light-surface flex flex-col justify-between overflow-x-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+    <!-- Main Content -->
+    <main class="flex-1 px-page-margin pt-gutter-lg pb-gutter-xl flex flex-col gap-section">
+
+      <!-- App Header -->
+      
+
+      <!-- Current Range Card (Action Card) -->
+      <section aria-label="النطاق الحالي">
+        <!-- COMPONENT: card-action -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="bg-light-surface-container rounded-xl p-gutter-lg flex flex-col gap-gutter-md border border-light-outline-variant">
+          <header class="flex items-start justify-between gap-gutter-sm">
+            <div class="flex flex-col gap-gutter-xs">
+              <span class="font-label text-label-md text-light-primary" data-design-text-token="label-md">النطاق الحالي</span>
+              <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">البقرة ٢٥٠ ← آل عمران ١٠</h2>
+            </div>
+            <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md" data-design-text-token="label-md">آيات</span>
+          </header>
+
+          <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+            آخر موضع: سورة البقرة، الآية ٢٥٠
+          </p>
+
+          <!-- Primary & Random Actions (Thumb-friendly bottom row of card) -->
+          <footer class="flex items-center gap-gutter-sm pt-gutter-xs">
+            <!-- COMPONENT: button-primary -->
+            <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-sm bg-light-primary text-light-on-primary hover:bg-light-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary px-gutter-lg py-gutter-sm min-h-[48px] rounded-full">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">ابدأ</span>
+            </button>
+
+            <!-- COMPONENT: button-secondary -->
+            <button data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" type="button" aria-label="بدء من آية عشوائية" class="inline-flex items-center justify-center gap-gutter-xs bg-light-secondary-container text-light-on-secondary-container hover:bg-light-surface-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary px-gutter-md py-gutter-sm min-h-[48px] rounded-full">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shuffle</span>
+              <span class="font-label text-label-lg" data-design-text-token="label-lg">عشوائي</span>
+            </button>
+          </footer>
+        </article>
+      </section>
+
+      <!-- Saved Ranges Section -->
+      <section aria-label="النطاقات المحفوظة" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-sm">
+          <h2 class="font-title text-title-lg text-light-on-surface" data-design-text-token="title-lg">النطاقات المحفوظة</h2>
+          <!-- COMPONENT: button-with-icon -->
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-xs bg-light-secondary-container text-light-on-secondary-container hover:bg-light-surface-variant focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary px-gutter-md py-gutter-xs min-h-[40px] rounded-full">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">add</span>
+            <span class="font-label text-label-lg" data-design-text-token="label-lg">نطاق جديد</span>
+          </button>
+        </div>
+
+        <!-- COMPONENT: list-trailing-action -->
+        <ul data-component-id="list-trailing-action" data-component-type="list" data-component-variant="with-trailing-action" class="flex flex-col gap-gutter-sm">
+          <!-- Active Saved Range -->
+          <li class="bg-light-surface-container-lowest border-2 border-light-primary rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <button type="button" class="flex-1 text-right flex flex-col gap-gutter-xs py-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">البقرة ٢٥٠ ← آل عمران ١٠</span>
+              <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">٤٧ آية</span>
+            </button>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="تعديل نطاق البقرة ٢٥٠ إلى آل عمران ١٠" class="w-10 h-10 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
+              </button>
+              <button type="button" aria-label="حذف نطاق البقرة ٢٥٠ إلى آل عمران ١٠" class="w-10 h-10 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Saved Range 2 (Pages range) -->
+          <li class="bg-light-surface-container-low border border-light-outline-variant rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <button type="button" class="flex-1 text-right flex flex-col gap-gutter-xs py-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">صفحة ١ ← صفحة ٢٠</span>
+              <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">١٤١ آية</span>
+            </button>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="تعديل نطاق صفحة ١ إلى صفحة ٢٠" class="w-10 h-10 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
+              </button>
+              <button type="button" aria-label="حذف نطاق صفحة ١ إلى صفحة ٢٠" class="w-10 h-10 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </li>
+
+          <!-- Saved Range 3 (Juz range) -->
+          
+
+          <!-- Saved Range 4 -->
+          <li class="bg-light-surface-container-low border border-light-outline-variant rounded-lg px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-sm">
+            <button type="button" class="flex-1 text-right flex flex-col gap-gutter-xs py-gutter-xs">
+              <span class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">الملك ١ ← الملك ٣٠</span>
+              <span class="font-body text-body-md text-light-on-surface-variant tabular-nums" data-design-text-token="body-md">٣٠ آية</span>
+            </button>
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="تعديل نطاق الملك ١ إلى الملك ٣٠" class="w-10 h-10 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">edit</span>
+              </button>
+              <button type="button" aria-label="حذف نطاق الملك ١ إلى الملك ٣٠" class="w-10 h-10 rounded-full inline-flex items-center justify-center text-light-on-surface-variant hover:bg-light-error-container hover:text-light-on-error-container">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">delete</span>
+              </button>
+            </div>
+          </li>
+        </ul>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation Bar (3 icons: التدريب، التذكير، الإعدادات) -->
+    <nav aria-label="التنقل الرئيسي" class="sticky bottom-0 z-20 bg-light-surface-container-low border-t border-light-outline-variant px-gutter-md py-gutter-sm">
+      <ul class="grid grid-cols-3 items-center">
+        <li>
+          <a href="#" aria-current="page" class="flex flex-col items-center gap-gutter-xs py-gutter-xs">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container">
+              <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">menu_book</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface" data-design-text-token="label-md">التدريب</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">notifications</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">التذكير</span>
+          </a>
+        </li>
+        <li>
+          <a href="#" class="flex flex-col items-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface">
+            <span class="inline-flex items-center justify-center px-gutter-md py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">settings</span>
+            </span>
+            <span class="font-label text-label-md text-light-on-surface-variant" data-design-text-token="label-md">الإعدادات</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+
+<iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe><iframe data-snapdom-internal aria-hidden="true" style="position: absolute; left: -9999px; top: 0px; width: 0px; height: 0px; border: 0px; visibility: hidden; pointer-events: none;"></iframe></body></html>
