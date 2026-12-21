@@ -18,11 +18,14 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val userRepository = UserRepository(application)
     private val quranRepository = QuranRepository(application)
 
+    private val _isLoaded = MutableStateFlow(false)
+    val isLoaded: StateFlow<Boolean> = _isLoaded.asStateFlow()
+
     private val _rangeItems = MutableStateFlow<List<RangeUiItem>>(emptyList())
     val rangeItems: StateFlow<List<RangeUiItem>> = _rangeItems.asStateFlow()
 
-    val currentRange: StateFlow<RangeEntity?> = userRepository.currentRangeFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    private val _currentRange = MutableStateFlow<RangeEntity?>(null)
+    val currentRange: StateFlow<RangeEntity?> = _currentRange.asStateFlow()
 
     private val _lastPositionLabel = MutableStateFlow<String?>(null)
     val lastPositionLabel: StateFlow<String?> = _lastPositionLabel.asStateFlow()
@@ -30,13 +33,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
     private val _currentMode = MutableStateFlow("ayahs")
     val currentMode: StateFlow<String> = _currentMode.asStateFlow()
 
+    private val countCache = mutableMapOf<String, Int>()
+
     init {
         viewModelScope.launch {
             // Warm up surahs cache in background (SRS 2.3)
             quranRepository.getAllSurahs()
 
-            val ranges = userRepository.getAllRanges()
-            if (ranges.isEmpty()) {
+            val initialRanges = userRepository.getAllRanges()
+            if (initialRanges.isEmpty()) {
                 userRepository.addOrUpdateRange(
                     id = null,
                     title = "البقرة 250 ← آل عمران 10",
@@ -47,58 +52,72 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
                     makeCurrent = true
                 )
             }
-        }
 
-        viewModelScope.launch {
-            userRepository.allRangesFlow.collect { list ->
+            // Observe ranges, current range, and progress continuously so Home is always warm
+            combine(
+                userRepository.allRangesFlow,
+                userRepository.currentRangeFlow,
+                userRepository.progressFlow
+            ) { list, curRange, progress ->
+                Triple(list, curRange, progress)
+            }.collect { (list, curRange, progress) ->
                 val mapped = list.map { r ->
-                    val count = quranRepository.countVersesInRange(
-                        r.startSurahId, r.startAyahNum, r.endSurahId, r.endAyahNum
-                    )
+                    val key = "${r.startSurahId}:${r.startAyahNum}-${r.endSurahId}:${r.endAyahNum}"
+                    val count = countCache.getOrPut(key) {
+                        quranRepository.countVersesInRange(
+                            r.startSurahId, r.startAyahNum, r.endSurahId, r.endAyahNum
+                        )
+                    }
                     RangeUiItem(r, count)
                 }
                 _rangeItems.value = mapped
+                _currentRange.value = curRange
+                updateProgressSummary(curRange, progress)
+                _isLoaded.value = true
             }
         }
+    }
 
-        refreshProgressSummary()
+    private suspend fun updateProgressSummary(
+        curRange: RangeEntity?,
+        progress: com.example.data.user.UserProgressEntity?
+    ) {
+        if (progress != null) {
+            val isPageAligned = curRange != null && quranRepository.isPageAlignedRange(
+                curRange.startSurahId, curRange.startAyahNum, curRange.endSurahId, curRange.endAyahNum
+            )
+            _currentMode.value = if (progress.mode == "pages" && isPageAligned) "pages" else "ayahs"
+
+            val surah = quranRepository.getSurahById(progress.currentSurahId)
+            if (surah != null) {
+                _lastPositionLabel.value = "آخر موضع: سورة ${surah.name}، الآية ${progress.currentAyahNum}"
+            }
+        } else if (curRange != null) {
+            _currentMode.value = "ayahs"
+            val surah = quranRepository.getSurahById(curRange.startSurahId)
+            if (surah != null) {
+                _lastPositionLabel.value = "البداية: سورة ${surah.name}، الآية ${curRange.startAyahNum}"
+            }
+        } else {
+            _lastPositionLabel.value = null
+        }
     }
 
     fun refreshProgressSummary() {
         viewModelScope.launch {
-            val progress = userRepository.getProgress()
-            val curRange = userRepository.getCurrentRange()
-            if (progress != null) {
-                val isPageAligned = curRange != null && quranRepository.isPageAlignedRange(
-                    curRange.startSurahId, curRange.startAyahNum, curRange.endSurahId, curRange.endAyahNum
-                )
-                val effectiveMode = if (progress.mode == "pages" && isPageAligned) "pages" else "ayahs"
-                _currentMode.value = effectiveMode
-
-                val surah = quranRepository.getSurahById(progress.currentSurahId)
-                if (surah != null) {
-                    _lastPositionLabel.value = "آخر موضع: سورة ${surah.name}، الآية ${progress.currentAyahNum}"
-                }
-            } else if (curRange != null) {
-                val surah = quranRepository.getSurahById(curRange.startSurahId)
-                if (surah != null) {
-                    _lastPositionLabel.value = "البداية: سورة ${surah.name}، الآية ${curRange.startAyahNum}"
-                }
-            }
+            updateProgressSummary(_currentRange.value ?: userRepository.getCurrentRange(), userRepository.getProgress())
         }
     }
 
     fun setCurrentRange(id: Long) {
         viewModelScope.launch {
             userRepository.setCurrentRange(id)
-            refreshProgressSummary()
         }
     }
 
     fun deleteRange(id: Long) {
         viewModelScope.launch {
             userRepository.deleteRange(id)
-            refreshProgressSummary()
         }
     }
 }

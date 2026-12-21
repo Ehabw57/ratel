@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -31,12 +32,22 @@ import androidx.core.content.ContextCompat
 @Composable
 fun ReminderScreen(viewModel: ReminderViewModel) {
     val context = LocalContext.current
+    val isLoaded by viewModel.isLoaded.collectAsState()
     val enabled by viewModel.reminderEnabled.collectAsState()
     val type by viewModel.reminderType.collectAsState()
     val dailyHour by viewModel.dailyHour.collectAsState()
     val dailyMinute by viewModel.dailyMinute.collectAsState()
     val intervalHours by viewModel.intervalHours.collectAsState()
     val currentRange by viewModel.currentRange.collectAsState()
+
+    if (!isLoaded) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+        )
+        return
+    }
 
     var pendingAction by remember { mutableStateOf<(() -> Unit)?>(null) }
 
@@ -67,6 +78,7 @@ fun ReminderScreen(viewModel: ReminderViewModel) {
     Column(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 24.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp)

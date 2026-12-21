@@ -54,6 +54,9 @@ class RangeSelectViewModel(application: Application) : AndroidViewModel(applicat
     private val _errorMessage = MutableStateFlow<String?>(null)
     val errorMessage: StateFlow<String?> = _errorMessage.asStateFlow()
 
+    private val _loadedRangeId = MutableStateFlow<Long?>(null)
+    val loadedRangeId: StateFlow<Long?> = _loadedRangeId.asStateFlow()
+
     private var editingRangeId: Long? = null
 
     init {
@@ -79,16 +82,74 @@ class RangeSelectViewModel(application: Application) : AndroidViewModel(applicat
     }
 
     fun loadRangeForEditing(rangeId: Long) {
+        editingRangeId = rangeId
         viewModelScope.launch {
-            val ranges = userRepo.getAllRanges()
-            val r = ranges.find { it.id == rangeId } ?: return@launch
-            editingRangeId = r.id
+            val r = userRepo.getRangeById(rangeId)
+            if (r == null) {
+                _loadedRangeId.value = rangeId
+                return@launch
+            }
             _startSurah.value = r.startSurahId
             _startAyah.value = r.startAyahNum
             _endSurah.value = r.endSurahId
             _endAyah.value = r.endAyahNum
-            _selectionType.value = RangeSelectionType.FREE
+
+            val resolvedType = when {
+                r.selectionType == RangeSelectionType.JUZ.name -> RangeSelectionType.JUZ
+                r.selectionType == RangeSelectionType.PAGES.name -> RangeSelectionType.PAGES
+                r.title.startsWith("الجزء ") -> RangeSelectionType.JUZ
+                r.title.startsWith("صفحة ") -> RangeSelectionType.PAGES
+                else -> RangeSelectionType.FREE
+            }
+
+            val hasStoredPages = r.selectionType == RangeSelectionType.PAGES.name &&
+                r.rangeStartValue in 1..604 && r.rangeEndValue in 1..604
+            val hasStoredJuz = r.selectionType == RangeSelectionType.JUZ.name &&
+                r.rangeStartValue in 1..30 && r.rangeEndValue in 1..30
+
+            if (hasStoredPages) {
+                _startPage.value = r.rangeStartValue
+                _endPage.value = r.rangeEndValue
+            }
+            if (hasStoredJuz) {
+                _startJuz.value = r.rangeStartValue
+                _endJuz.value = r.rangeEndValue
+            }
+
+            // Only block readiness on verse lookup if this range lacks stored page/juz bounds
+            val needsVerseLookup = (resolvedType == RangeSelectionType.PAGES && !hasStoredPages) ||
+                (resolvedType == RangeSelectionType.JUZ && !hasStoredJuz)
+
+            if (needsVerseLookup) {
+                val startVerse = quranRepo.getVerse(r.startSurahId, r.startAyahNum)
+                val endVerse = quranRepo.getVerse(r.endSurahId, r.endAyahNum)
+                if (startVerse != null && endVerse != null) {
+                    _startPage.value = startVerse.page.coerceIn(1, 604)
+                    _endPage.value = endVerse.page.coerceIn(1, 604)
+                    _startJuz.value = startVerse.juz.coerceIn(1, 30)
+                    _endJuz.value = endVerse.juz.coerceIn(1, 30)
+                }
+            }
+
+            _selectionType.value = resolvedType
             validate()
+            _loadedRangeId.value = rangeId
+
+            // Prefill remaining tab bounds in the background without delaying initial render
+            if (!needsVerseLookup) {
+                val startVerse = quranRepo.getVerse(r.startSurahId, r.startAyahNum)
+                val endVerse = quranRepo.getVerse(r.endSurahId, r.endAyahNum)
+                if (startVerse != null && endVerse != null) {
+                    if (!hasStoredPages) {
+                        _startPage.value = startVerse.page.coerceIn(1, 604)
+                        _endPage.value = endVerse.page.coerceIn(1, 604)
+                    }
+                    if (!hasStoredJuz) {
+                        _startJuz.value = startVerse.juz.coerceIn(1, 30)
+                        _endJuz.value = endVerse.juz.coerceIn(1, 30)
+                    }
+                }
+            }
         }
     }
 
@@ -190,7 +251,10 @@ class RangeSelectViewModel(application: Application) : AndroidViewModel(applicat
                     startAyah = sA,
                     endSurah = eS,
                     endAyah = eA,
-                    makeCurrent = true
+                    makeCurrent = true,
+                    selectionType = RangeSelectionType.FREE.name,
+                    rangeStartValue = 0,
+                    rangeEndValue = 0
                 )
                 onSuccess(false)
             }
@@ -208,7 +272,10 @@ class RangeSelectViewModel(application: Application) : AndroidViewModel(applicat
                     startAyah = firstVerse.number,
                     endSurah = lastVerse.surahId,
                     endAyah = lastVerse.number,
-                    makeCurrent = true
+                    makeCurrent = true,
+                    selectionType = RangeSelectionType.PAGES.name,
+                    rangeStartValue = sp,
+                    rangeEndValue = ep
                 )
                 onSuccess(true)
             }
@@ -226,7 +293,10 @@ class RangeSelectViewModel(application: Application) : AndroidViewModel(applicat
                     startAyah = firstVerse.number,
                     endSurah = lastVerse.surahId,
                     endAyah = lastVerse.number,
-                    makeCurrent = true
+                    makeCurrent = true,
+                    selectionType = RangeSelectionType.JUZ.name,
+                    rangeStartValue = sj,
+                    rangeEndValue = ej
                 )
                 onSuccess(true)
             }

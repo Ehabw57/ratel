@@ -20,7 +20,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -187,54 +187,48 @@ fun TrainingScreen(
                     )
                 }
 
-                // Mode Toggle Pill: آيات / صفحات (FR-11, FR-12, FR-32)
+                // Single Mode Toggle Button: آيات <-> صفحات (FR-11, FR-12, FR-32)
+                val isPages = state.mode == "pages"
                 Surface(
-                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    color = if (isPages) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.secondaryContainer
+                    },
                     shape = CircleShape,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(4.dp),
-                        horizontalArrangement = Arrangement.spacedBy(2.dp)
-                    ) {
-                        val isAyahs = state.mode == "ayahs"
-                        Surface(
-                            color = if (isAyahs) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .clickable { viewModel.switchMode("ayahs") }
-                        ) {
-                            Text(
-                                text = "آيات",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (isAyahs) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
-                        }
-
-                        val isPages = state.mode == "pages"
-                        Surface(
-                            color = if (isPages) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer,
-                            shape = CircleShape,
-                            modifier = Modifier
-                                .minimumInteractiveComponentSize()
-                                .clickable {
-                                    val switched = viewModel.switchMode("pages")
-                                    if (!switched) {
-                                        onNavigateToPagesPicker()
-                                    }
+                    border = if (isPages) {
+                        null
+                    } else {
+                        BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+                    },
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .clip(CircleShape)
+                        .clickable {
+                            if (isPages) {
+                                viewModel.switchMode("ayahs")
+                            } else {
+                                val switched = viewModel.switchMode("pages")
+                                if (!switched) {
+                                    onNavigateToPagesPicker()
                                 }
-                        ) {
-                            Text(
-                                text = "صفحات",
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (isPages) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier
-                                    .alpha(if (state.isPagesSupported) 1f else 0.55f)
-                                    .padding(horizontal = 10.dp, vertical = 6.dp)
-                            )
+                            }
                         }
+                        .testTag("training_mode_toggle")
+                ) {
+                    Box(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Text(
+                            text = if (isPages) "صفحات" else "آيات",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (isPages) {
+                                MaterialTheme.colorScheme.onPrimary
+                            } else {
+                                MaterialTheme.colorScheme.onSecondaryContainer
+                            }
+                        )
                     }
                 }
             }

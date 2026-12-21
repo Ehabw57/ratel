@@ -11,6 +11,9 @@ data class RangeEntity(
     val startAyahNum: Int,
     val endSurahId: Int,
     val endAyahNum: Int,
+    val selectionType: String = "FREE", // "FREE", "PAGES", or "JUZ"
+    val rangeStartValue: Int = 0,
+    val rangeEndValue: Int = 0,
     val isCurrent: Boolean = false,
     val createdAt: Long = System.currentTimeMillis()
 )

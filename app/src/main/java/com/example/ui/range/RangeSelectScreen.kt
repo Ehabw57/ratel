@@ -55,6 +55,10 @@ fun RangeSelectScreen(
     val startJuz by viewModel.startJuz.collectAsState()
     val endJuz by viewModel.endJuz.collectAsState()
     val errorMessage by viewModel.errorMessage.collectAsState()
+    val loadedRangeId by viewModel.loadedRangeId.collectAsState()
+
+    val isEditingExisting = !pagesOnlyMode && rangeId != null && rangeId != 0L
+    val isWaitingForEditLoad = isEditingExisting && loadedRangeId != rangeId
 
     val scope = rememberCoroutineScope()
     val focusManager = LocalFocusManager.current
@@ -71,6 +75,7 @@ fun RangeSelectScreen(
     val currentEndSurahObj = surahs.find { it.id == endSurah }
 
     Scaffold(
+        containerColor = MaterialTheme.colorScheme.surface,
         contentWindowInsets = ScaffoldDefaults.contentWindowInsets.union(WindowInsets.ime),
         topBar = {
             TopAppBar(
@@ -98,14 +103,15 @@ fun RangeSelectScreen(
             )
         }
     ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .verticalScroll(rememberScrollState())
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
+        if (!isWaitingForEditLoad) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .verticalScroll(rememberScrollState())
+                    .padding(20.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
+            ) {
             // FR-09: In pagesOnlyMode, allow only Pages or Juz
             SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
                 if (!pagesOnlyMode) {
@@ -266,6 +272,7 @@ fun RangeSelectScreen(
                 shape = CircleShape
             ) {
                 Text("حفظ النطاق", style = MaterialTheme.typography.labelLarge)
+            }
             }
         }
     }

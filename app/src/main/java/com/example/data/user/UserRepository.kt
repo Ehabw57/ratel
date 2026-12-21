@@ -15,6 +15,10 @@ class UserRepository(context: Context) {
         dao.getAllRanges()
     }
 
+    suspend fun getRangeById(id: Long): RangeEntity? = withContext(Dispatchers.IO) {
+        dao.getRangeById(id)
+    }
+
     suspend fun getCurrentRange(): RangeEntity? = withContext(Dispatchers.IO) {
         dao.getCurrentRange()
     }
@@ -26,7 +30,10 @@ class UserRepository(context: Context) {
         startAyah: Int,
         endSurah: Int,
         endAyah: Int,
-        makeCurrent: Boolean
+        makeCurrent: Boolean,
+        selectionType: String = "FREE",
+        rangeStartValue: Int = 0,
+        rangeEndValue: Int = 0
     ): Long = withContext(Dispatchers.IO) {
         // Check duplicate rule (FR-05): if a range with same start & end already exists (excluding current id if editing)
         val existing = dao.getAllRanges()
@@ -56,6 +63,9 @@ class UserRepository(context: Context) {
                     startAyahNum = startAyah,
                     endSurahId = endSurah,
                     endAyahNum = endAyah,
+                    selectionType = selectionType,
+                    rangeStartValue = rangeStartValue,
+                    rangeEndValue = rangeEndValue,
                     isCurrent = makeCurrent
                 )
             )
@@ -68,6 +78,9 @@ class UserRepository(context: Context) {
                 startAyahNum = startAyah,
                 endSurahId = endSurah,
                 endAyahNum = endAyah,
+                selectionType = selectionType,
+                rangeStartValue = rangeStartValue,
+                rangeEndValue = rangeEndValue,
                 isCurrent = makeCurrent
             )
             dao.insertRange(updated)
@@ -100,6 +113,8 @@ class UserRepository(context: Context) {
             }
         }
     }
+
+    val progressFlow: Flow<UserProgressEntity?> = dao.getProgressFlow()
 
     suspend fun getProgress(): UserProgressEntity? = withContext(Dispatchers.IO) {
         dao.getProgress()

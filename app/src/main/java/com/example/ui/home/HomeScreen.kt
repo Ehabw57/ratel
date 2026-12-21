@@ -1,6 +1,7 @@
 package com.example.ui.home
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -27,18 +28,25 @@ fun HomeScreen(
     onStartTraining: (mode: String, startWithShuffle: Boolean) -> Unit,
     onEditRange: (rangeId: Long?) -> Unit
 ) {
+    val isLoaded by viewModel.isLoaded.collectAsState()
     val currentRange by viewModel.currentRange.collectAsState()
     val rangeItems by viewModel.rangeItems.collectAsState()
     val lastPositionLabel by viewModel.lastPositionLabel.collectAsState()
     val currentMode by viewModel.currentMode.collectAsState()
 
-    LaunchedEffect(currentRange) {
-        viewModel.refreshProgressSummary()
+    if (!isLoaded) {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(MaterialTheme.colorScheme.surface)
+        )
+        return
     }
 
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
+            .background(MaterialTheme.colorScheme.surface)
             .padding(horizontal = 20.dp),
         verticalArrangement = Arrangement.spacedBy(20.dp),
         contentPadding = PaddingValues(top = 24.dp, bottom = 32.dp)

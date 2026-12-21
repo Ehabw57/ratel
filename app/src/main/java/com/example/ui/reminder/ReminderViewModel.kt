@@ -15,6 +15,9 @@ import java.util.concurrent.TimeUnit
 class ReminderViewModel(application: Application) : AndroidViewModel(application) {
     private val userRepo = UserRepository(application)
 
+    private val _isLoaded = MutableStateFlow(false)
+    val isLoaded: StateFlow<Boolean> = _isLoaded.asStateFlow()
+
     private val _reminderEnabled = MutableStateFlow(false)
     val reminderEnabled: StateFlow<Boolean> = _reminderEnabled.asStateFlow()
 
@@ -30,10 +33,15 @@ class ReminderViewModel(application: Application) : AndroidViewModel(application
     private val _intervalHours = MutableStateFlow(4)
     val intervalHours: StateFlow<Int> = _intervalHours.asStateFlow()
 
-    val currentRange: StateFlow<RangeEntity?> = userRepo.currentRangeFlow
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+    private val _currentRange = MutableStateFlow<RangeEntity?>(null)
+    val currentRange: StateFlow<RangeEntity?> = _currentRange.asStateFlow()
 
     init {
+        viewModelScope.launch {
+            userRepo.currentRangeFlow.collect { range ->
+                _currentRange.value = range
+            }
+        }
         loadSettings()
     }
 
@@ -44,6 +52,10 @@ class ReminderViewModel(application: Application) : AndroidViewModel(application
             _dailyHour.value = userRepo.getSetting("reminder_daily_hour", "6").toIntOrNull() ?: 6
             _dailyMinute.value = userRepo.getSetting("reminder_daily_minute", "0").toIntOrNull() ?: 0
             _intervalHours.value = userRepo.getSetting("reminder_interval", "4").toIntOrNull() ?: 4
+            if (_currentRange.value == null) {
+                _currentRange.value = userRepo.getCurrentRange()
+            }
+            _isLoaded.value = true
         }
     }
 

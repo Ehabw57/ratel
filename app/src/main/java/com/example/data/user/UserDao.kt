@@ -14,6 +14,9 @@ interface UserDao {
     @Query("SELECT * FROM ranges ORDER BY createdAt DESC")
     suspend fun getAllRanges(): List<RangeEntity>
 
+    @Query("SELECT * FROM ranges WHERE id = :id LIMIT 1")
+    suspend fun getRangeById(id: Long): RangeEntity?
+
     @Query("SELECT * FROM ranges WHERE isCurrent = 1 LIMIT 1")
     suspend fun getCurrentRange(): RangeEntity?
 
@@ -34,6 +37,9 @@ interface UserDao {
 
     @Query("SELECT * FROM user_progress WHERE id = 1")
     suspend fun getProgress(): UserProgressEntity?
+
+    @Query("SELECT * FROM user_progress WHERE id = 1")
+    fun getProgressFlow(): Flow<UserProgressEntity?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun saveProgress(progress: UserProgressEntity)

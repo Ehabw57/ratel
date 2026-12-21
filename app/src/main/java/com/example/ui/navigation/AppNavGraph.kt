@@ -1,5 +1,9 @@
 package com.example.ui.navigation
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -11,6 +15,8 @@ import androidx.compose.material.icons.outlined.Notifications
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
@@ -31,8 +37,6 @@ import com.example.ui.training.TrainingViewModel
 
 sealed class Screen(val route: String) {
     object Home : Screen("home")
-    object Reminder : Screen("reminder")
-    object Settings : Screen("settings")
     object RangeSelect : Screen("range_select?rangeId={rangeId}&pagesOnly={pagesOnly}") {
         fun createRoute(rangeId: Long? = null, pagesOnly: Boolean = false): String {
             val id = rangeId ?: -1L
@@ -49,6 +53,12 @@ sealed class Screen(val route: String) {
     }
 }
 
+private enum class MainTab {
+    HOME,
+    REMINDER,
+    SETTINGS
+}
+
 @Composable
 fun AppNavGraph(
     settingsViewModel: SettingsViewModel,
@@ -57,11 +67,17 @@ fun AppNavGraph(
     onNotificationConsumed: () -> Unit = {}
 ) {
     val navController = rememberNavController()
+    val homeViewModel: HomeViewModel = viewModel()
+    val reminderViewModel: ReminderViewModel = viewModel()
+    var selectedTab by rememberSaveable { mutableStateOf(MainTab.HOME) }
+    val saveableStateHolder = rememberSaveableStateHolder()
+
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
 
     LaunchedEffect(notificationTarget) {
         if (notificationTarget != null) {
+            selectedTab = MainTab.HOME
             navController.navigate(
                 Screen.Training.createRoute(
                     mode = "ayahs",
@@ -77,9 +93,7 @@ fun AppNavGraph(
     }
 
     // Focus mode: hide bottom navigation bar during training and range selection (FR-31)
-    val showBottomBar = currentRoute == Screen.Home.route ||
-        currentRoute == Screen.Reminder.route ||
-        currentRoute == Screen.Settings.route
+    val showBottomBar = currentRoute == Screen.Home.route
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.surface,
@@ -90,7 +104,7 @@ fun AppNavGraph(
                     containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                     tonalElevation = 0.dp
                 ) {
-                    val isHome = currentRoute == Screen.Home.route
+                    val isHome = selectedTab == MainTab.HOME
                     NavigationBarItem(
                         icon = {
                             Icon(
@@ -100,13 +114,7 @@ fun AppNavGraph(
                         },
                         label = { Text("التدريب") },
                         selected = isHome,
-                        onClick = {
-                            if (!isHome) {
-                                navController.navigate(Screen.Home.route) {
-                                    popUpTo(Screen.Home.route) { inclusive = true }
-                                }
-                            }
-                        },
+                        onClick = { selectedTab = MainTab.HOME },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
                             selectedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -117,7 +125,7 @@ fun AppNavGraph(
                         modifier = Modifier.testTag("nav_tab_training")
                     )
 
-                    val isReminder = currentRoute == Screen.Reminder.route
+                    val isReminder = selectedTab == MainTab.REMINDER
                     NavigationBarItem(
                         icon = {
                             Icon(
@@ -127,13 +135,7 @@ fun AppNavGraph(
                         },
                         label = { Text("التذكير") },
                         selected = isReminder,
-                        onClick = {
-                            if (!isReminder) {
-                                navController.navigate(Screen.Reminder.route) {
-                                    popUpTo(Screen.Home.route)
-                                }
-                            }
-                        },
+                        onClick = { selectedTab = MainTab.REMINDER },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
                             selectedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -144,7 +146,7 @@ fun AppNavGraph(
                         modifier = Modifier.testTag("nav_tab_reminder")
                     )
 
-                    val isSettings = currentRoute == Screen.Settings.route
+                    val isSettings = selectedTab == MainTab.SETTINGS
                     NavigationBarItem(
                         icon = {
                             Icon(
@@ -154,13 +156,7 @@ fun AppNavGraph(
                         },
                         label = { Text("الإعدادات") },
                         selected = isSettings,
-                        onClick = {
-                            if (!isSettings) {
-                                navController.navigate(Screen.Settings.route) {
-                                    popUpTo(Screen.Home.route)
-                                }
-                            }
-                        },
+                        onClick = { selectedTab = MainTab.SETTINGS },
                         colors = NavigationBarItemDefaults.colors(
                             selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
                             selectedTextColor = MaterialTheme.colorScheme.onSurface,
@@ -177,28 +173,32 @@ fun AppNavGraph(
         NavHost(
             navController = navController,
             startDestination = Screen.Home.route,
+            enterTransition = { fadeIn(animationSpec = snap()) },
+            exitTransition = { fadeOut(animationSpec = snap()) },
+            popEnterTransition = { fadeIn(animationSpec = snap()) },
+            popExitTransition = { fadeOut(animationSpec = snap()) },
+            sizeTransform = null,
             modifier = Modifier.padding(innerPadding)
         ) {
             composable(Screen.Home.route) {
-                val vm: HomeViewModel = viewModel()
-                HomeScreen(
-                    viewModel = vm,
-                    onStartTraining = { mode, shuffle ->
-                        navController.navigate(Screen.Training.createRoute(mode = mode, shuffle = shuffle))
-                    },
-                    onEditRange = { rangeId ->
-                        navController.navigate(Screen.RangeSelect.createRoute(rangeId = rangeId, pagesOnly = false))
+                BackHandler(enabled = selectedTab != MainTab.HOME) {
+                    selectedTab = MainTab.HOME
+                }
+                saveableStateHolder.SaveableStateProvider(key = selectedTab) {
+                    when (selectedTab) {
+                        MainTab.HOME -> HomeScreen(
+                            viewModel = homeViewModel,
+                            onStartTraining = { mode, shuffle ->
+                                navController.navigate(Screen.Training.createRoute(mode = mode, shuffle = shuffle))
+                            },
+                            onEditRange = { rangeId ->
+                                navController.navigate(Screen.RangeSelect.createRoute(rangeId = rangeId, pagesOnly = false))
+                            }
+                        )
+                        MainTab.REMINDER -> ReminderScreen(viewModel = reminderViewModel)
+                        MainTab.SETTINGS -> SettingsScreen(viewModel = settingsViewModel)
                     }
-                )
-            }
-
-            composable(Screen.Reminder.route) {
-                val vm: ReminderViewModel = viewModel()
-                ReminderScreen(viewModel = vm)
-            }
-
-            composable(Screen.Settings.route) {
-                SettingsScreen(viewModel = settingsViewModel)
+                }
             }
 
             composable(
